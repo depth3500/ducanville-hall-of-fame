@@ -6,15 +6,15 @@
 // or set it to an image URL (e.g. "https://example.com/photo.jpg").
 
 window.HOF_DATA = [
-  { name: "Member One",    role: "Founding Member",    photo: "" },
-  { name: "Member Two",    role: "Legend",             photo: "" },
-  { name: "Member Three",  role: "MVP",                photo: "" },
-  { name: "Member Four",   role: "Rookie of the Year", photo: "" },
-  { name: "Member Five",   role: "Hall Inductee",      photo: "" },
-  { name: "Member Six",    role: "Honorary Member",    photo: "" },
-  { name: "Member Seven",  role: "Hall Inductee",      photo: "" },
-  { name: "Member Eight",  role: "Hall Inductee",      photo: "" },
-  { name: "Member Nine",   role: "Hall Inductee",      photo: "" },
-  { name: "Member Ten",    role: "Hall Inductee",      photo: "" },
-  { name: "Member Eleven", role: "Hall Inductee",      photo: "" },
+  { name: "Jayce",    role: "Founding Member",    photo: "" },
+  { name: "Eli",    role: "Legend",             photo: "" },
+  { name: "Cohen",  role: "MVP",                photo: "" },
+  { name: "Slyvere",   role: "Rookie of the Year", photo: "" },
+  { name: "Evan",   role: "Hall Inductee",      photo: "" },
+  { name: "Luca",    role: "Honorary Member",    photo: "" },
+  { name: "Simon",  role: "Hall Inductee",      photo: "" },
+  { name: "Johnpaul",  role: "Hall Inductee",      photo: "" },
+  { name: "Ben F",   role: "Hall Inductee",      photo: "" },
+  { name: "Ben R",    role: "Hall Inductee",      photo: "" },
+  { name: "Ben K", role: "Hall Inductee",      photo: "" },
 ];

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin // Ducanville Hall of Fame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0505;
+    --bg-panel: #150a0b;
+    --neon-red: #ff2d4d;
+    --hot-red: #ff5c72;
+    --text: #ffeef0;
+    --muted: #8a6167;
+    --line: rgba(255, 45, 77, 0.18);
+    --good: #4ade80;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(ellipse at top, #1a0608 0%, #0a0505 55%, #030101 100%);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 90px;
+  }
+
+  nav.site-nav {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 26px 4px;
+  }
+
+  .wordmark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--text);
+    text-decoration: none;
+    opacity: 0.85;
+  }
+  .wordmark b { color: var(--neon-red); text-shadow: 0 0 10px rgba(255,45,77,0.7); }
+
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--muted);
+  }
+  .nav-links a:hover { color: var(--hot-red); }
+
+  .wrap { width: 100%; max-width: 760px; }
+
+  header.hero { text-align: center; margin: 20px 0 36px; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--neon-red);
+    text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(255, 45, 77, 0.6);
+  }
+
+  h1 {
+    font-size: clamp(26px, 5.5vw, 38px);
+    font-weight: 700;
+    margin-top: 10px;
+    letter-spacing: -0.02em;
+    color: var(--hot-red);
+    text-shadow: 0 0 4px rgba(255,92,114,0.9), 0 0 18px rgba(255,45,77,0.5);
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 10px;
+    line-height: 1.6;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .actions {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    background: rgba(10, 5, 5, 0.9);
+    backdrop-filter: blur(6px);
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 30px;
+  }
+
+  button, .file-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 11px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    color: var(--text);
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary {
+    border-color: var(--neon-red);
+    color: var(--hot-red);
+    background: linear-gradient(180deg, rgba(255,45,77,0.18), rgba(255,45,77,0.05));
+    box-shadow: 0 0 18px rgba(255, 45, 77, 0.15);
+  }
+  .btn-primary:hover { box-shadow: 0 0 28px rgba(255, 45, 77, 0.4); transform: translateY(-1px); }
+
+  .btn-ghost:hover { border-color: rgba(255,45,77,0.5); color: var(--hot-red); }
+
+  .save-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--good);
+    text-align: center;
+    margin-bottom: 24px;
+    min-height: 16px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .save-status.show { opacity: 1; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    gap: 16px;
+  }
+
+  .photo-upload {
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2a0d10, #150a0b 70%);
+    border: 1.5px dashed rgba(255, 45, 77, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .photo-upload:hover { border-color: var(--neon-red); }
+  .photo-upload img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+  }
+  .photo-upload svg { width: 42%; height: 42%; opacity: 0.6; stroke: #ff5c72; }
+  .photo-upload input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
+
+  .fields { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+  .rank-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--neon-red);
+    opacity: 0.85;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--neon-red);
+  }
+  input.name-input { font-weight: 600; }
+  input.role-input {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .remove-photo {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 10px;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .remove-photo:hover { color: var(--hot-red); }
+
+  .note-panel {
+    margin-top: 34px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 22px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .note-panel b { color: var(--text); }
+  .note-panel a { color: var(--hot-red); }
+
+  footer {
+    margin-top: 34px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <a href="index.html" class="wordmark"><b>DUCANVILLE</b> // HALL</a>
+  <div class="nav-links">
+    <a href="index.html">← Back to site</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">// private editing tool</div>
+    <h1>Admin Panel</h1>
+    <p class="sub">Update each member's photo, name, and description below. Changes preview instantly on the live site in this browser — download and re-upload the data file to make them visible to everyone.</p>
+  </header>
+</div>
+
+<div class="actions">
+  <button class="btn-primary" id="downloadBtn">⬇ Download data.js</button>
+  <button class="btn-ghost" id="previewBtn">Preview site →</button>
+  <button class="btn-ghost" id="resetBtn">Reset all to placeholders</button>
+</div>
+
+<div class="wrap">
+  <div class="save-status" id="saveStatus">✓ Saved locally</div>
+
+  <div class="grid" id="editGrid"></div>
+
+  <div class="note-panel">
+    <b>How publishing works:</b> this site has no database, so edits made here are saved only in this browser (as a local preview). To make changes visible to <b>everyone</b> who visits your site: click <b>Download data.js</b> above, then replace the existing <code>data.js</code> file in your hosting (on GitHub: Upload files → drag in the new data.js → Commit; it will overwrite the old one).<br><br>
+    <b>Photos:</b> uploading a photo embeds it directly into the data file — no separate image hosting needed. Keep individual photos modest in size (a few hundred KB) so the file doesn't get too large.<br><br>
+    <b>Heads up:</b> this admin page isn't password-protected — anyone who finds the <code>admin.html</code> link could edit the preview in their own browser. That's fine since nothing publishes until you download and re-upload the file yourself, but don't link to this page publicly.
+  </div>
+
+  <footer>DUCANVILLE HALL OF FAME — ADMIN</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+  const FALLBACK_DATA = [
+    { name: "Member One", role: "Founding Member", photo: "" },
+    { name: "Member Two", role: "Legend", photo: "" },
+    { name: "Member Three", role: "MVP", photo: "" },
+    { name: "Member Four", role: "Rookie of the Year", photo: "" },
+    { name: "Member Five", role: "Hall Inductee", photo: "" },
+    { name: "Member Six", role: "Honorary Member", photo: "" },
+    { name: "Member Seven", role: "Hall Inductee", photo: "" },
+    { name: "Member Eight", role: "Hall Inductee", photo: "" },
+    { name: "Member Nine", role: "Hall Inductee", photo: "" },
+    { name: "Member Ten", role: "Hall Inductee", photo: "" },
+    { name: "Member Eleven", role: "Hall Inductee", photo: "" },
+  ];
+
+  const DRAFT_KEY = 'hof-admin-draft';
+
+  function loadInitialData() {
+    try {
+      const draft = localStorage.getItem(DRAFT_KEY);
+      if (draft) return JSON.parse(draft);
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(window.HOF_DATA || FALLBACK_DATA));
+  }
+
+  let members = loadInitialData();
+  while (members.length < 11) members.push({ name: `Member ${members.length + 1}`, role: "Hall Inductee", photo: "" });
+  members = members.slice(0, 11);
+
+  const personIcon = `
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+    </svg>`;
+
+  const grid = document.getElementById('editGrid');
+  const saveStatus = document.getElementById('saveStatus');
+  let saveTimer = null;
+
+  function saveDraft() {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(members));
+    saveStatus.classList.add('show');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => saveStatus.classList.remove('show'), 1200);
+  }
+
+  function renderCards() {
+    grid.innerHTML = members.map((m, i) => `
+      <div class="card" data-index="${i}">
+        <label class="photo-upload">
+          ${m.photo ? `<img src="${m.photo}" alt="${m.name}">` : personIcon}
+          <input type="file" accept="image/*" data-photo-index="${i}">
+        </label>
+        <div class="fields">
+          <div class="rank-tag">N&deg;${String(i + 1).padStart(2, '0')}</div>
+          <input type="text" class="name-input" value="${m.name.replace(/"/g, '&quot;')}" data-field="name" data-index="${i}" placeholder="Name">
+          <input type="text" class="role-input" value="${m.role.replace(/"/g, '&quot;')}" data-field="role" data-index="${i}" placeholder="Description / title">
+          ${m.photo ? `<button class="remove-photo" data-remove-photo="${i}">Remove photo</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  grid.addEventListener('input', (e) => {
+    const field = e.target.dataset.field;
+    const idx = e.target.dataset.index;
+    if (field && idx !== undefined) {
+      members[idx][field] = e.target.value;
+      saveDraft();
+    }
+  });
+
+  grid.addEventListener('change', (e) => {
+    if (e.target.dataset.photoIndex !== undefined) {
+      const idx = e.target.dataset.photoIndex;
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        members[idx].photo = reader.result;
+        saveDraft();
+        renderCards();
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  grid.addEventListener('click', (e) => {
+    if (e.target.dataset.removePhoto !== undefined) {
+      const idx = e.target.dataset.removePhoto;
+      members[idx].photo = "";
+      saveDraft();
+      renderCards();
+    }
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const content = `// Ducanville Hall of Fame — member data
+// Generated by admin.html — replace the existing data.js on your host with this file.
+
+window.HOF_DATA = ${JSON.stringify(members, null, 2)};
+`;
+    const blob = new Blob([content], { type: 'text/javascript' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.js';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('previewBtn').addEventListener('click', () => {
+    window.open('index.html', '_blank');
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('Reset all 11 members back to placeholders? This clears your local draft.')) return;
+    localStorage.removeItem(DRAFT_KEY);
+    members = JSON.parse(JSON.stringify(FALLBACK_DATA));
+    renderCards();
+  });
+
+  renderCards();
+</script>
+
+</body>
+</html>

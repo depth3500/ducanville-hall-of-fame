@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ducanville Hall of Fame</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+  /* ---- Cross-page view transition (Chrome/Edge) ---- */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root) {
+    animation: 420ms cubic-bezier(0.4,0,1,1) both vt-fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 520ms cubic-bezier(0,0,0.2,1) both vt-fade-in;
+  }
+  @keyframes vt-fade-out { to { opacity: 0; filter: blur(10px); transform: scale(0.98); } }
+  @keyframes vt-fade-in { from { opacity: 0; filter: blur(10px); transform: scale(1.02); } }
+
+  :root {
+    --bg: #0a0505;
+    --bg-panel: #150a0b;
+    --neon-red: #ff2d4d;
+    --hot-red: #ff5c72;
+    --deep-red: #b3122b;
+    --text: #ffeef0;
+    --muted: #8a6167;
+    --line: rgba(255, 45, 77, 0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(ellipse at top, #1a0608 0%, #0a0505 55%, #030101 100%);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 90px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 45, 77, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 45, 77, 0.035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 15%, black 20%, transparent 75%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* floating embers */
+  .embers { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .ember {
+    position: absolute;
+    bottom: -10px;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--neon-red);
+    box-shadow: 0 0 8px 2px rgba(255, 45, 77, 0.8);
+    animation: rise linear infinite;
+    opacity: 0;
+  }
+  @keyframes rise {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.9; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-100vh) translateX(var(--drift, 20px)); opacity: 0; }
+  }
+
+  /* ---- Nav ---- */
+  nav.site-nav {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 26px 4px;
+  }
+
+  .wordmark {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--text);
+    text-decoration: none;
+    opacity: 0.85;
+  }
+  .wordmark b { color: var(--neon-red); text-shadow: 0 0 10px rgba(255,45,77,0.7); }
+
+  .nav-links { display: flex; gap: 22px; }
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--muted);
+    padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .nav-links a:hover { color: var(--hot-red); }
+  .nav-links a.active {
+    color: var(--neon-red);
+    border-bottom: 1px solid var(--neon-red);
+    text-shadow: 0 0 8px rgba(255,45,77,0.6);
+  }
+
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 760px; }
+
+  /* ---- Hero ---- */
+  header.hero { text-align: center; margin: 36px 0 50px; }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: var(--neon-red);
+    text-transform: uppercase;
+    text-shadow: 0 0 12px rgba(255, 45, 77, 0.6);
+  }
+
+  h1.title {
+    font-size: clamp(30px, 6.5vw, 52px);
+    font-weight: 700;
+    margin-top: 12px;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--hot-red);
+    text-shadow:
+      0 0 4px rgba(255, 92, 114, 0.9),
+      0 0 18px rgba(255, 45, 77, 0.7),
+      0 0 46px rgba(255, 45, 77, 0.45);
+    animation: neon-on 2.6s ease-out 1;
+  }
+
+  @keyframes neon-on {
+    0% { opacity: 0; text-shadow: none; }
+    4% { opacity: 1; text-shadow: 0 0 4px rgba(255,92,114,0.9); }
+    8% { opacity: 0.3; text-shadow: none; }
+    12% { opacity: 1; text-shadow: 0 0 4px rgba(255,92,114,0.9), 0 0 18px rgba(255,45,77,0.7); }
+    20% { opacity: 0.4; text-shadow: none; }
+    26% { opacity: 1; text-shadow: 0 0 4px rgba(255, 92, 114, 0.9), 0 0 18px rgba(255, 45, 77, 0.7), 0 0 46px rgba(255, 45, 77, 0.45); }
+    100% { opacity: 1; text-shadow: 0 0 4px rgba(255, 92, 114, 0.9), 0 0 18px rgba(255, 45, 77, 0.7), 0 0 46px rgba(255, 45, 77, 0.45); }
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 12px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---- Spotlight (champion) ---- */
+  .spotlight {
+    background: linear-gradient(180deg, rgba(255,45,77,0.08), rgba(21,10,11,0.4));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 34px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .spotlight::before {
+    content: "MEMBER OF THE WEEK";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg);
+    padding: 2px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--neon-red);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .avatar-lg {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2a0d10, #150a0b 70%);
+    border: 2px solid var(--neon-red);
+    box-shadow: 0 0 22px rgba(255, 45, 77, 0.45), inset 0 0 20px rgba(255, 45, 77, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    position: relative;
+  }
+
+  .avatar-lg svg { width: 46%; height: 46%; opacity: 0.75; }
+  .avatar-lg img, .avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .spotlight .name {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .spotlight .role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .spotlight .stat-line {
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--hot-red);
+    letter-spacing: 0.08em;
+  }
+
+  /* ---- Grid ---- */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .section-head span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .section-head .rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--line), transparent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: rgba(255, 45, 77, 0.55);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(255, 45, 77, 0.12);
+  }
+
+  .rank-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--neon-red);
+    margin-bottom: 10px;
+    opacity: 0.85;
+  }
+
+  .avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2a0d10, #150a0b 70%);
+    border: 1.5px solid rgba(255, 45, 77, 0.5);
+    box-shadow: 0 0 14px rgba(255, 45, 77, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .avatar svg { width: 42%; height: 42%; opacity: 0.65; }
+
+  .card .name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .card .role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ---- CTA to flip page ---- */
+  .cta-panel {
+    margin-top: 36px;
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .cta-text .cta-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .cta-text .cta-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 26px;
+    background: linear-gradient(180deg, rgba(255,45,77,0.18), rgba(255,45,77,0.05));
+    border: 1px solid var(--neon-red);
+    color: var(--hot-red);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 0 18px rgba(255, 45, 77, 0.15);
+    transition: all 0.2s ease;
+  }
+  .cta-btn:hover {
+    background: rgba(255, 45, 77, 0.18);
+    box-shadow: 0 0 28px rgba(255, 45, 77, 0.4);
+    transform: translateY(-1px);
+  }
+
+  footer {
+    margin-top: 44px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    h1.title { animation: none; }
+    .ember { animation: none; opacity: 0.4; }
+  }
+</style>
+</head>
+<body>
+
+<div class="embers" id="embers"></div>
+
+<nav class="site-nav">
+  <a href="index.html" class="wordmark"><b>DUCANVILLE</b> // HALL</a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Hall of Fame</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">// est. record of legends</div>
+    <h1 class="title">Ducanville Hall of Fame</h1>
+    <p class="sub">Honoring the names that made the cut. Photos and titles coming soon.</p>
+  </header>
+
+  <div class="spotlight">
+    <div class="avatar-lg" id="spotlightAvatar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ff5c72" stroke-width="1.5">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+      </svg>
+    </div>
+    <div class="name" id="spotlightName">Placeholder Name</div>
+    <div class="role" id="spotlightRole">Reigning Champion</div>
+    <div class="stat-line">★ Insert accomplishment here ★</div>
+  </div>
+
+  <div class="section-head">
+    <span>Inductees</span>
+    <div class="rule"></div>
+  </div>
+
+  <div class="grid" id="inducteeGrid"></div>
+
+  <footer>DUCANVILLE HALL OF FAME — MEMBERS SUBJECT TO CHANGE<br><a href="admin.html" style="color: var(--muted); text-decoration: underline; text-underline-offset: 3px;">Site Admin</a></footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+  // Placeholder inductee data (used only if data.js fails to load).
+  const FALLBACK_DATA = [
+    { name: "Member One", role: "Founding Member", photo: "" },
+    { name: "Member Two", role: "Legend", photo: "" },
+    { name: "Member Three", role: "MVP", photo: "" },
+    { name: "Member Four", role: "Rookie of the Year", photo: "" },
+    { name: "Member Five", role: "Hall Inductee", photo: "" },
+    { name: "Member Six", role: "Honorary Member", photo: "" },
+    { name: "Member Seven", role: "Hall Inductee", photo: "" },
+    { name: "Member Eight", role: "Hall Inductee", photo: "" },
+    { name: "Member Nine", role: "Hall Inductee", photo: "" },
+    { name: "Member Ten", role: "Hall Inductee", photo: "" },
+    { name: "Member Eleven", role: "Hall Inductee", photo: "" },
+  ];
+
+  // Priority: an unpublished admin draft saved in this browser (so you can
+  // preview edits before publishing) > data.js > built-in fallback.
+  let inductees;
+  try {
+    const draft = localStorage.getItem('hof-admin-draft');
+    inductees = draft ? JSON.parse(draft) : (window.HOF_DATA || FALLBACK_DATA);
+  } catch (e) {
+    inductees = window.HOF_DATA || FALLBACK_DATA;
+  }
+
+  const personIcon = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="#ff5c72" stroke-width="1.5">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+    </svg>`;
+
+  function avatarInner(m) {
+    return m.photo ? `<img src="${m.photo}" alt="${m.name}">` : personIcon;
+  }
+
+  const grid = document.getElementById('inducteeGrid');
+  grid.innerHTML = inductees.map((m, i) => `
+    <div class="card">
+      <div class="rank-tag">N&deg;${String(i + 1).padStart(2, '0')}</div>
+      <div class="avatar">${avatarInner(m)}</div>
+      <div class="name">${m.name}</div>
+      <div class="role">${m.role}</div>
+    </div>
+  `).join('');
+
+  // ---- Member of the Week rotation ----
+  // Deterministic: based on the ISO week number of the year, so it
+  // automatically advances every week without any manual updates,
+  // and shows the same member to every visitor during that week.
+  function getISOWeekNumber(date) {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  }
+
+  const weekNumber = getISOWeekNumber(new Date());
+  const weeklyMember = inductees[weekNumber % inductees.length];
+
+  document.getElementById('spotlightAvatar').innerHTML = avatarInner(weeklyMember);
+  document.getElementById('spotlightName').textContent = weeklyMember.name;
+  document.getElementById('spotlightRole').textContent = weeklyMember.role;
+
+  // Ambient rising embers
+  const emberField = document.getElementById('embers');
+  const emberCount = 22;
+  for (let i = 0; i < emberCount; i++) {
+    const el = document.createElement('div');
+    el.className = 'ember';
+    const left = Math.random() * 100;
+    const duration = 6 + Math.random() * 8;
+    const delay = Math.random() * 10;
+    const drift = (Math.random() * 60 - 30) + 'px';
+    el.style.left = left + 'vw';
+    el.style.animationDuration = duration + 's';
+    el.style.animationDelay = delay + 's';
+    el.style.setProperty('--drift', drift);
+    emberField.appendChild(el);
+  }
+</script>
+
+</body>
+</html>
